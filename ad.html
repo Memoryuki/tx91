@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>澳门新葡京娱乐城</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+body.adpage {
+  background: #e8e8e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+}
+.adpage-wrap {
+  width: 400px;
+  max-width: 94vw;
+  border: 2px solid #cc0000;
+  background: #fff;
+  padding: 10px;
+  text-align: center;
+  box-shadow: 0 0 18px rgba(204, 0, 0, .5);
+}
+.adpage-title {
+  font-family: SimHei, "黑体", sans-serif;
+  color: #cc0000;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.adpage-wrap .gif-box { height: 150px; margin-bottom: 8px; border: 1px solid #999; }
+.adpage-line { color: #990000; font-size: 12px; margin-bottom: 6px; line-height: 1.7; font-weight: bold; }
+.adpage-marquee {
+  background: var(--yellow);
+  color: #cc0000;
+  font-weight: bold;
+  font-size: 12px;
+  padding: 3px 0;
+  margin-bottom: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.adpage-marquee span {
+  display: inline-block;
+  padding-left: 100%;
+  white-space: nowrap;
+  animation: marquee-scroll 12s linear infinite;
+}
+.adpage-btn {
+  display: block;
+  width: 100%;
+  background: linear-gradient(#ff9999, #cc0000);
+  border: 2px outset #ff6666;
+  color: #fff;
+  font-family: SimHei, "黑体", sans-serif;
+  font-weight: bold;
+  font-size: 14px;
+  padding: 7px 0;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #7a0000;
+}
+.adpage-btn:hover { background: linear-gradient(#ffbbbb, #ff0000); color: var(--yellow); }
+.adpage-note { color: #999; font-size: 11px; margin-top: 8px; line-height: 1.6; }
+</style>
+<link rel="stylesheet" href="css/site-shell.css?v=20261101-shell1"></head>
+<body class="adpage">
+<div class="adpage-wrap">
+  <nav class="page-nav"><a href="/">← 回到首页</a></nav>
+  <div class="adpage-title">🎰 澳门新葡京娱乐城</div>
+  <div class="gif-box" id="frames"></div>
+  <div class="adpage-line" id="line">首存送彩金 · 美女荷官在线发牌 · 提现秒到账 · 大额无忧</div>
+  <div class="adpage-marquee"><span id="mq">真人视讯　棋牌　捕鱼　彩票　电子游艺　一应俱全　点击即送88元　</span></div>
+  <button class="adpage-btn" id="close-btn">关 闭</button>
+  <div class="adpage-note">本页面为虚构恶搞广告，点击无效，不涉及任何真实博彩或导流</div>
+</div>
+<script src="js/site-shell.js?v=20261101-shell1"></script>
+<script src="js/auth.js?v=20261101-shell1"></script>
+<script src="js/data.js"></script>
+<script>
+(function () {
+  var C = window.SITE_CONFIG || {};
+  var ADS = C.ads || {};
+  var frames = (ADS.popup && ADS.popup.frames) || [
+    { text: "首存送彩金", emoji: "🎰" },
+    { text: "美女荷官 在线发牌", emoji: "💃" },
+    { text: "提现秒到账", emoji: "💰" },
+    { text: "立即领取 88 元", emoji: "🎁" }
+  ];
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  };
+  document.getElementById("frames").innerHTML = frames.map(function (f) {
+    return '<div class="gif-frame"><span class="gif-emoji">' + esc(f.emoji || "") +
+      '</span><span class="gif-text">' + esc(f.text || "") + "</span></div>";
+  }).join("");
+  document.getElementById("close-btn").addEventListener("click", function () {
+    try { window.close(); } catch (e) { /* ignore */ }
+    // Compatibility for old bookmarks/tabs: browsers may refuse window.close().
+    window.location.replace("/");
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+const {chromium,firefox}=require('/home/aooster/hapi-custom/node_modules/playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
+const base='http://127.0.0.1:8795',out='output/ux';
+(async()=>{
+ const seed=await chromium.launch({headless:true}),sc=await seed.newContext();
+ let response=await sc.request.post(base+'/api/auth/register',{data:{username:'体验测试管理员',password:'staging-password'}});if(response.status()===409)response=await sc.request.post(base+'/api/auth/login',{data:{username:'体验测试管理员',password:'staging-password'}});assert.ok(response.ok());let uid=(await response.json()).user.id;
+ cp.execFileSync('.venv/bin/python',['-c',`import sqlite3;c=sqlite3.connect('output/ux/staging/data/data.db');c.execute('INSERT OR IGNORE INTO administrators VALUES(?)',(${uid},));c.commit()`]);
+ const storage=await sc.storageState();await seed.close();const results=[];
+ for(const [name,engine] of [['chromium',chromium],['firefox',firefox]]){
+  const browser=await engine.launch({headless:true,...(name==='firefox'?{executablePath:'/home/aooster/.cache/ms-playwright/firefox-1539/firefox/firefox'}:{})});
+  const context=await browser.newContext({storageState:storage,viewport:{width:1366,height:1000}}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.route('**/api/visit',r=>r.fulfill({json:{ok:true}}));
+  await p.goto(base+'/');await p.waitForSelector('.vcard');await p.evaluate(()=>{document.querySelectorAll('.modal-overlay').forEach(n=>n.hidden=true);});
+  await p.waitForSelector('#admin-link:not([hidden])');assert.equal(await p.locator('#personal-link,#logout-btn').count(),0);assert.equal(await p.locator('#account-status a').getAttribute('href'),'/profile.html');
+  assert.equal(await p.locator('#main-nav a[href="updates.html"]').count(),0);assert.equal(await p.locator('#main-nav a[href="members.html"]').textContent(),'成员风采');assert.equal(await p.locator('.navbar.sub a[href="members.html"]').count(),0);
+  assert.equal(await p.locator('.tl-left a[href="upload.html"]').count(),0);assert.equal(await p.locator('a[href="upload.html?kind=article"]').count(),0);
+  assert.equal(await p.locator('.navbar.sub a[href="updates.html"]').evaluate(n=>n.nextElementSibling.nextElementSibling.textContent),'意见反馈');
+  await p.waitForSelector('.hot-word');const firstHot=await p.locator('.hot-word').allTextContents();
+  await p.reload();await p.waitForSelector('.hot-word');await p.evaluate(()=>{document.querySelectorAll('.modal-overlay').forEach(n=>n.hidden=true);});const secondHot=await p.locator('.hot-word').allTextContents();assert.notDeepEqual(secondHot,firstHot);
+  const term=secondHot[0];await Promise.all([p.waitForResponse(r=>r.url().includes('/api/catalog?')&&r.url().includes('q='+encodeURIComponent(term))),p.locator('.hot-word').first().click()]);await p.waitForFunction(term=>document.querySelector('#search-input').value===term,term);assert.ok(await p.locator('.vcard').count());
+  await p.locator('#search-input').fill('');await p.locator('#search-btn').click();await p.selectOption('select[aria-label="资源类型"]','image');await p.waitForFunction(()=>document.querySelector('.vkind')?.textContent==='图片合集');
+  const image=p.locator('.vcard').first();assert.equal(await image.locator('.vplay').count(),0);assert.match(await image.locator('.vlabels').textContent(),/\d+P/);assert.equal(await image.locator('.vdur').count(),0);
+  await image.hover();await p.waitForFunction(()=>getComputedStyle(document.querySelector('.vcard .vviews')).opacity==='1');const id=await image.getAttribute('data-id'),key=id.startsWith('w')?id:'r'+id;
+  let before=(await (await context.request.get(base+'/api/catalog/'+key)).json()).views;await Promise.all([p.waitForResponse(r=>r.url().includes('/api/views/')),image.click()]);await p.waitForSelector('#player-modal:not([hidden])');await p.locator('#player-close').click();assert.equal((await (await context.request.get(base+'/api/catalog/'+key)).json()).views,before+1);
+  await Promise.all([p.waitForResponse(r=>r.url().includes('/api/views/')),image.click()]);await p.locator('#player-close').click();assert.equal((await (await context.request.get(base+'/api/catalog/'+key)).json()).views,before+2);
+  await p.selectOption('select[aria-label="资源类型"]','video');await p.waitForSelector('.vcard .vdur');await p.locator('.vcard').first().hover();await p.waitForTimeout(200);await p.screenshot({path:out+'/home-'+name+'.png',fullPage:true});await p.setViewportSize({width:390,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.screenshot({path:out+'/home-mobile-'+name+'.png',fullPage:true});await p.setViewportSize({width:1366,height:1000});
+  await p.goto(base+'/admin.html');await p.waitForSelector('.pie-chart');assert.equal(await p.locator('.pie-chart').count(),2);assert.ok(await p.locator('.bar-row').count()>=7);assert.equal(await p.locator('.page-nav>a').count(),1);await p.screenshot({path:out+'/admin-'+name+'.png',fullPage:true});
+  await p.locator('#admin-tabs').getByRole('button',{name:'账号',exact:true}).click();await p.waitForSelector('.account-row');assert.ok((await p.locator('.account-row').allTextContents()).some(x=>x.includes('体验测试管理员')));await p.locator('.account-row').last().getByRole('button',{name:'管理',exact:true}).click();await p.waitForSelector('dialog[open]');assert.equal(await p.locator('dialog[open] input[type=password]').count(),1);await p.locator('dialog[open]').getByRole('button',{name:'取消',exact:true}).click();
+  await p.locator('#admin-tabs').getByRole('button',{name:'备份',exact:true}).click();await p.waitForFunction(()=>document.querySelector('#admin-content').textContent.includes('保留最近3份'));assert.ok(!/校验|快照|原件/.test(await p.locator('#admin-content').textContent()));
+  await p.locator('#admin-tabs').getByRole('button',{name:'概况',exact:true}).click();await p.waitForSelector('.pie-chart');await p.setViewportSize({width:390,height:844});await p.screenshot({path:out+'/admin-mobile-'+name+'.png',fullPage:true});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  for(const path of ['/updates.html','/members.html','/upload.html','/profile.html']){await p.goto(base+path);await p.waitForSelector('.page-heading');assert.equal(await p.locator('.page-nav>a').count(),1);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
+  await p.goto(base+'/updates.html');await p.waitForSelector('.update-site');assert.ok(!/原件|上传 \/ 发布|运维/.test(await p.locator('#update-list').textContent()));await p.screenshot({path:out+'/updates-mobile-'+name+'.png',fullPage:true});
+  const guest=await browser.newContext({viewport:{width:390,height:844}}),gp=await guest.newPage();await gp.goto(base+'/admin.html');await gp.waitForFunction(()=>document.querySelector('#admin-message').textContent.includes('管理员账号'));assert.equal(await gp.locator('#admin-tabs').isVisible(),false);await gp.locator('#admin-content').getByRole('button',{name:'登录',exact:true}).click();await gp.waitForSelector('dialog[open]');assert.deepEqual(errors,[]);
+  results.push({browser:name,hotSearchRefresh:true,hotSearchClick:true,layout:true,cardBadges:true,noImagePlayIcon:true,openCounts:true,charts:true,accountDialog:true,simpleBackups:true,mobilePages:true,guestPermission:true,errors});await browser.close();
+ }
+ fs.writeFileSync(out+'/browser.json',JSON.stringify(results,null,2));console.log(results);
+})().catch(e=>{console.error(e);process.exit(1)});

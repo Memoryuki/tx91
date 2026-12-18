@@ -1,0 +1,22 @@
+const {chromium,firefox}=require('/home/aooster/hapi-custom/node_modules/playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
+const base='http://127.0.0.1:8795',out='output/updates';
+(async()=>{
+const seed=await chromium.launch({headless:true}),sc=await seed.newContext();let response=await sc.request.post(base+'/api/auth/register',{data:{username:'日志管理员',password:'staging-password'}});assert.ok(response.ok());const uid=(await response.json()).user.id;
+cp.execFileSync('.venv/bin/python',['-c',`import sqlite3;c=sqlite3.connect('output/updates/staging/data/data.db');c.execute('INSERT INTO administrators VALUES(?)',(${uid},));c.commit()`]);
+response=await sc.request.post(base+'/api/upload',{multipart:{title:'可点击的测试资源',file:{name:'note.txt',mimeType:'text/plain',buffer:Buffer.from('original')}}});assert.ok(response.ok());const rid=(await response.json()).id;
+response=await sc.request.post(base+'/api/admin/updates',{data:{day:'2026-10-12',title:'历史更新说明',body:'已完成的网站历史更新。',requestId:'d'.repeat(32)}});assert.ok(response.ok());
+const storage=await sc.storageState();await seed.close();const results=[];
+for(const [name,engine] of [['chromium',chromium],['firefox',firefox]]){
+ const browser=await engine.launch({headless:true,...(name==='firefox'?{executablePath:'/home/aooster/.cache/ms-playwright/firefox-1539/firefox/firefox'}:{})});const c=await browser.newContext({storageState:storage,viewport:{width:390,height:844}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+ await p.goto(base+'/updates.html');await p.waitForSelector('.update-upload');await p.waitForSelector('.update-site');assert.equal(await p.locator('#release-editor').isVisible(),true);
+ assert.equal(await p.locator('.update-upload a').first().getAttribute('href'),'/profile.html?id='+uid);assert.equal(await p.locator('.update-upload a').nth(1).getAttribute('href'),'/?work='+rid);
+ const colors=await p.evaluate(()=>['site','upload'].map(x=>getComputedStyle(document.querySelector('.update-'+x)).backgroundColor));assert.notEqual(colors[0],colors[1]);
+ await p.locator('#update-day').fill('2026-10-12');await p.locator('#update-day').dispatchEvent('change');await p.waitForFunction(()=>document.querySelectorAll('.update-upload').length===0);assert.ok((await p.locator('#update-list').textContent()).includes('历史更新说明'));
+ await p.locator('#update-clear').click();await p.waitForSelector('.update-upload');await p.locator('#release-title').fill('新日志 '+name);await p.locator('#release-body').fill('<img src=x onerror="window.bad=1"> 纯文字更新');await p.locator('#release-save').click();await p.waitForFunction(name=>document.querySelector('#update-list').textContent.includes('新日志 '+name),name);assert.equal(await p.evaluate(()=>window.bad),undefined);assert.equal(await p.locator('#update-list img').count(),0);
+ await p.locator('.update-site').first().getByRole('button',{name:'编辑',exact:true}).click();await p.locator('#release-title').fill('已修改 '+name);await p.locator('#release-save').click();await p.waitForFunction(name=>document.querySelector('#update-list').textContent.includes('已修改 '+name),name);await p.locator('.update-site').first().getByRole('button',{name:'删除',exact:true}).click();await p.waitForFunction(name=>!document.querySelector('#update-list').textContent.includes('已修改 '+name),name);
+ await p.locator('#update-kind').selectOption('all');await p.waitForSelector('.update-upload');await p.screenshot({path:out+'/updates-'+name+'.png',fullPage:true});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const guest=await browser.newContext({viewport:{width:390,height:844}}),gp=await guest.newPage();await gp.goto(base+'/updates.html');await gp.waitForSelector('.update-upload');assert.equal(await gp.locator('#release-editor').isVisible(),false);assert.equal(await gp.locator('.update-site button').count(),0);await gp.locator('.update-upload a').first().click();await gp.waitForSelector('#profile-name');assert.equal(await gp.locator('#profile-name').textContent(),'日志管理员');
+ assert.deepEqual(errors,[]);results.push({browser:name,history:true,dateFilter:true,distinguishableTypes:true,uploadLinks:true,adminCreateEditDelete:true,plainText:true,guestReadOnly:true,mobile:true});await browser.close();
+}fs.writeFileSync(out+'/browser.json',JSON.stringify(results,null,2));console.log(results);
+})().catch(e=>{console.error(e);process.exit(1)});

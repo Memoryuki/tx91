@@ -1,0 +1,13 @@
+// Cold-context A/B: same public origin, original versus lossless fast-start, no account writes.
+const {chromium}=require('/home/aooster/hapi-custom/node_modules/playwright');const fs=require('node:fs');
+(async()=>{const browser=await chromium.launch({headless:true});const results=[];
+for(let round=0;round<3;round++)for(const id of [2,59])for(const variant of (round%2?['optimized','original']:['original','optimized'])){
+ const c=await browser.newContext();const p=await c.newPage();await p.goto('https://tx91.memoryuki.cn/login.html');
+ const urls=await p.evaluate(async id=>{const rows=await(await fetch('/api/resources')).json();const a=rows.flatMap(r=>r.assets||[r]).find(a=>a.id===id);return {original:a.mediaUrl,optimized:a.playbackUrl};},id);
+ let bytes=0,ranges=[];const cdp=await c.newCDPSession(p);await cdp.send('Network.enable');let ids=new Set();
+ cdp.on('Network.requestWillBeSent',e=>{if(e.request.url.includes('/api/media/')||e.request.url.includes('/api/playback/')){ids.add(e.requestId);ranges.push(e.request.headers.Range||e.request.headers.range||'');}});cdp.on('Network.dataReceived',e=>{if(ids.has(e.requestId))bytes+=e.encodedDataLength;});
+ const result=await p.evaluate(async url=>{document.body.replaceChildren();let v=document.createElement('video');v.muted=true;v.preload='auto';v.setAttribute('playsinline','');document.body.append(v);let t=performance.now(),events={};const state=await new Promise(resolve=>{let timer=setTimeout(()=>resolve('timeout'),30000);for(const e of ['loadedmetadata','loadeddata','playing','error'])v.addEventListener(e,()=>{events[e]=Math.round(performance.now()-t);if(e==='playing'||e==='error'){clearTimeout(timer);resolve(e)}});v.src=url;v.play().catch(()=>{});});const dimensions=[v.videoWidth,v.videoHeight];v.pause();v.removeAttribute('src');v.load();return {state,events,dimensions};},urls[variant]);
+ results.push({round,id,variant,...result,receivedBytesBeforeStop:bytes,ranges});await c.close();}
+ await browser.close();const summary=[];for(const id of [2,59])for(const variant of ['original','optimized']){const values=results.filter(r=>r.id===id&&r.variant===variant&&r.state==='playing').map(r=>r.events.playing).sort((a,b)=>a-b);summary.push({id,variant,playingMs:values,medianMs:values[Math.floor(values.length/2)]});}
+ const out={vantage:'server to public domain; not user device; 3 cold-context samples per variant',summary,results};fs.writeFileSync('output/playback-diagnosis/public-ab.json',JSON.stringify(out,null,2));console.log(JSON.stringify(summary,null,2));if(results.some(r=>r.state!=='playing'))process.exitCode=1;
+})().catch(e=>{console.error(e);process.exit(1)});

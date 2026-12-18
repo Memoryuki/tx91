@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>糖心91资源站 - 高清无码 · 每日更新</title>
+<link rel="alternate" type="application/rss+xml" title="糖心91资源站更新订阅" href="/rss.xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%9E%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=20261013-profile1">
+<link rel="stylesheet" href="css/mobile.css?v=20261019-pmv-publish1">
+<link rel="stylesheet" href="css/content.css?v=20261013-profile1">
+<link rel="stylesheet" href="css/community.css?v=20261019-inline-profile2">
+<link rel="stylesheet" href="css/experience.css?v=20261019-inline-profile1">
+<link rel="stylesheet" href="css/catalog.css?v=20261019-pmv-home1">
+<link rel="stylesheet" href="css/home.css?v=20261101-shell1">
+<link rel="stylesheet" href="css/site-shell.css?v=20261101-shell1">
+</head>
+<body class="home-page">
+
+<!-- ===== 年龄验证弹窗（恶搞招牌，首次访问弹出） ===== -->
+<div class="modal-overlay" id="age-gate" hidden>
+  <div class="modal">
+    <div class="modal-head">友 情 提 示</div>
+    <div class="age-title">警 告 Warning</div>
+    <p class="age-text">
+      本站为 <b class="hl">糖心91宿舍</b> 资料存档站，<br>
+      内容健康向上，绝无任何少儿不宜，<br>
+      但按照本站传统……<br><br>
+      未满 <span class="age-num blink">18岁</span> 禁止访问！
+    </p>
+    <div class="age-btns">
+      <button class="btn" id="age-yes">我已满18岁，点击进入</button>
+      <button class="btn-gray" id="age-no">未满18岁，离开</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 通用弹窗（系统提示 / 广告位招租等） ===== -->
+<div class="modal-overlay" id="generic-modal" hidden>
+  <div class="modal">
+    <div class="modal-head">系 统 提 示</div>
+    <div class="age-title" id="generic-modal-title"></div>
+    <p class="age-text" id="generic-modal-body"></p>
+    <button class="btn" id="generic-modal-close">关 闭</button>
+  </div>
+</div>
+
+<!-- ===== 站内广告悬浮层：不打开新窗口，不替换原页面 ===== -->
+<div class="modal-overlay ad-overlay" id="ad-modal" hidden>
+  <div class="modal ad-modal" role="dialog" aria-modal="true" aria-labelledby="ad-modal-title">
+    <div class="ad-modal-title" id="ad-modal-title">🎰 澳门新葡京娱乐城</div>
+    <div class="gif-box" id="ad-modal-frames"></div>
+    <p class="ad-modal-line">首存送彩金 · 美女荷官在线发牌 · 提现秒到账 · 大额无忧</p>
+    <div class="ad-modal-marquee">真人视讯　棋牌　捕鱼　彩票　电子游艺</div>
+    <button class="btn" id="ad-modal-close" type="button">关 闭</button>
+    <p class="ad-modal-note">本广告为虚构恶搞，不涉及真实博彩或导流</p>
+  </div>
+</div>
+
+<!-- ===== 真实媒体播放器 ===== -->
+<div class="modal-overlay" id="player-modal" hidden>
+  <div class="modal player-modal" role="dialog" aria-modal="true" aria-labelledby="player-title">
+    <div class="modal-head">在 线 播 放</div>
+    <div class="player-screen">
+      <div class="player-buffer" id="player-buffer">正在缓冲加载中… <span id="buffer-pct">0%</span></div>
+      <div class="player-fail" id="player-fail" hidden>
+        此文件格式或编码无法在当前浏览器预览。<br>
+        可下载后使用本地软件查看；视频推荐 MP4（H.264/AAC）。
+      </div>
+    </div>
+    <div class="player-title" id="player-title"></div>
+    <div class="player-info" id="player-info"></div>
+    <div class="age-btns">
+      <button class="btn" id="player-dl">点 击 下 载</button>
+      <button class="btn-gray" id="player-close">关 闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 弹窗小广告（JS 按 ads.popups 队列动态生成，可拖动可关闭） ===== -->
+
+<div class="wrap">
+
+  <!-- ===== 顶部登录条 ===== -->
+  <div class="toplogin"></div>
+
+  <!-- ===== 顶部文字小广告（JS 渲染） ===== -->
+  <div class="topads" id="topads"></div>
+
+  <!-- ===== 头部：站标 + 广告位 ===== -->
+  <table class="header-table">
+    <tbody>
+    <tr>
+      <td class="logo-cell">
+        <div class="logo" id="site-name">糖心91资源站</div>
+        <div class="slogan" id="site-slogan">高清无码 · 每日更新 · 永久免费</div>
+        <div class="top-tip" id="top-tip"></div>
+        <div class="latest-url">🔥 请记住本站最新网址：<span class="gold bold" id="latest-url">www.xz888.xyz</span>（谨防假冒）</div>
+      </td>
+      <td class="headad-cell">
+        <div class="ad-box" id="head-ad">
+          <span class="ad-tag">广告</span>
+          <div class="ad-text" id="head-ad-text">澳门新葡京娱乐城</div>
+        </div>
+        <div class="ad-box small" id="head-ad-2">
+          <span class="ad-tag">广告</span>
+          <div class="ad-text">棋牌 · 捕鱼 · 彩票 · 电子游艺</div>
+        </div>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+
+  <!-- ===== 主导航（分区动态生成） ===== -->
+  <div class="navbar" id="main-nav"></div>
+  <div class="navbar sub">
+    <a href="upload.html" class="fake-link">发布资源</a><span class="nav-sep">|</span>
+    <span class="fake-link">VIP专区</span><span class="nav-sep">|</span>
+    <span class="fake-link">在线求片</span><span class="nav-sep">|</span>
+    <span class="fake-link">网址大全</span><span class="nav-sep">|</span>
+    <span class="fake-link">充值中心</span><span class="nav-sep">|</span>
+    <span class="fake-link">手机版</span><span class="nav-sep">|</span>
+    <a href="updates.html" class="fake-link">更新日志</a><span class="nav-sep">|</span>
+    <span class="fake-link">意见反馈</span>
+  </div>
+
+  <!-- ===== 黄色跑马灯公告 ===== -->
+  <div class="notice-bar">
+    <div class="notice-label">本站公告</div>
+    <div class="marquee"><div class="marquee-inner" id="marquee-text"></div></div>
+  </div>
+
+  <!-- ===== 搜索条 ===== -->
+  <div class="searchbar">
+    站内搜索：<input type="text" id="search-input" placeholder="请输入关键字">
+    <button class="btn" id="search-btn">搜 索</button>
+    <span class="search-tip" id="hot-search" hidden>热门搜索：</span>
+  </div>
+
+  <!-- ===== 大通栏动图广告（多帧循环） ===== -->
+  <div class="ad-box banner gif-box" id="ad-banner">
+    <span class="ad-tag">广告</span>
+  </div>
+
+  <!-- ===== 三栏布局 ===== -->
+  <table class="layout-table">
+    <tbody>
+    <tr>
+
+      <!-- ---------- 左栏：广告位 + 最新更新 + 排行榜 ---------- -->
+      <td class="col-left ad-col"><div class="sidebar-stack">
+        <div class="box">
+          <div class="box-title"><span>广 告 位</span><span class="more-link">招租</span></div>
+          <div class="box-body" id="left-ads"></div>
+        </div>
+        <div class="box">
+          <div class="box-title">最近更新</div>
+          <ul class="side-list" id="recent-list"></ul>
+        </div>
+        <div class="box">
+          <div class="box-title"><span>热门资源</span><span class="more-link" id="rank-count"></span></div>
+          <ol class="side-list" id="rank-list"></ol>
+        </div>
+      </div></td>
+
+      <!-- ---------- 中栏：简介 + 各分区缩略图墙 + 公告 + 成员 ---------- -->
+      <td class="col-mid"><div class="mid-stack">
+
+        <div class="box" id="home">
+          <div class="box-title">本 站 简 介</div>
+          <div class="box-body" style="line-height:1.9;color:#444">
+            欢迎光临本站！这里收录本宿舍的各种资料：图片、视频、文档、素材、成员信息一应俱全。<br>
+            本站美术风格致敬 2005 年前后的中文小网站黄金年代，页面所有"广告"均为虚构恶搞、纯属玩梗，
+            <span class="red bold">不含任何真实博彩或成人内容，点击广告只会弹出站内恶搞广告页</span>，请勿当真。
+          </div>
+        </div>
+
+        <!-- 分区墙（JS 按 categories 生成） -->
+        <div id="sections"></div>
+        <div class="empty-tip" id="sections-empty" hidden>
+          暂无资源。<a href="upload.html">登录后上传第一份资源</a>，即可在首页查看与播放。
+        </div>
+
+        <section class="box" id="sec-articles">
+          <div class="box-title"><span>📰 图 文 报 道</span></div>
+          <div class="wall" id="article-wall"></div>
+          <p class="empty-tip" id="articles-empty">暂无图文</p>
+        </section>
+
+        <div class="box" id="notices">
+          <div class="box-title">公 告 中 心</div>
+          <div class="box-body" style="padding:0">
+            <div id="notice-list"></div>
+          </div>
+        </div>
+
+        <div class="box" id="members">
+          <div class="box-title"><span>成 员 风 采</span></div>
+          <div class="member-grid" id="member-grid"></div>
+        </div>
+
+      </div></td>
+
+      <!-- ---------- 右栏：广告位 / 站长推荐 / 客服 / 统计 / 字体 ---------- -->
+      <td class="col-right ad-col"><div class="sidebar-stack">
+
+        <div class="box">
+          <div class="box-title"><span>广 告 位</span><span class="more-link">招租</span></div>
+          <div class="box-body" id="right-ads"></div>
+        </div>
+
+        <div class="box gilded">
+          <div class="box-title">站 长 推 荐</div>
+          <div class="rec-title"><a id="rec-title"></a></div>
+          <div class="rec-desc" id="rec-desc"></div>
+        </div>
+
+        <div class="box">
+          <div class="box-title">在 线 客 服</div>
+          <div id="service-lines"></div>
+        </div>
+
+        <div class="box">
+          <div class="box-title">网 站 统 计</div>
+          <div class="stat-line"><span>今日访问</span><span class="num-green" id="stat-today">0</span></div>
+          <div class="stat-line"><span>总访问量</span><span class="num-gold" id="stat-total">0</span></div>
+          <div class="stat-line"><span>当前在线</span><span class="num-green" id="stat-online">0</span></div>
+          <div class="stat-line"><span>资源总数</span><span class="num-gold" id="stat-res">0</span></div>
+          <div class="stat-line"><span>今日更新</span><span class="num-green" id="stat-update">0</span></div>
+          <div class="stat-line"><span>最后更新</span><span id="stat-updated">--</span></div>
+        </div>
+
+      </div></td>
+    </tr>
+    </tbody>
+  </table>
+
+  <!-- ===== 页脚 ===== -->
+  <div class="footer" id="links">
+    <div class="friend-links">
+      <span class="fl-title">友情链接：</span>
+      <span id="friend-links-items"></span>
+    </div>
+    <div class="footer-links">
+      <span class="fake-link">关于我们</span>｜<span class="fake-link">联系方式</span>｜
+      <span class="fake-link">免责声明</span>｜<span class="fake-link">广告服务</span>｜
+      <span class="fake-link">网站地图</span>｜<a href="/rss.xml" type="application/rss+xml">RSS订阅</a>
+    </div>
+    <div class="disclaimer">
+      本站所有资料均由网站成员贡献，仅供内部学习交流，未成年人请在父母陪同下观看；<br>
+      页面风格与广告均为虚构恶搞，与任何真实博彩、成人网站无关，广告没有跳转地址。
+    </div>
+    <div class="icp">
+      京ICP备00000000号-0 ｜ 版权所有 © <span id="year"></span> <span id="footer-site-name">糖心91资源站</span>
+      ｜ <span class="replay-gate" id="replay-gate">再次体验年龄验证</span>
+      ｜ <span class="replay-gate" id="replay-popup">重播广告弹窗</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== 对联广告 ===== -->
+<div class="couplet left" id="couplet-l">
+  <span class="couplet-close" title="关闭">✕</span>
+  <div class="couplet-text" id="couplet-l-text">真人视讯</div>
+</div>
+<div class="couplet right" id="couplet-r">
+  <span class="couplet-close" title="关闭">✕</span>
+  <div class="couplet-text" id="couplet-r-text">美女荷官</div>
+</div>
+
+<!-- ===== 右下角漂浮广告 ===== -->
+<div class="float-ad" id="float-ad">
+  <span class="float-close" title="关闭">✕</span>
+  <div class="float-head" id="float-title">🔞 澳门新葡京</div>
+  <img class="float-img" id="float-img" alt="" hidden>
+  <div class="float-text" id="float-text">首存送彩金 美女荷官在线发牌</div>
+  <div class="float-btn" id="float-btn">立即领取 88 元</div>
+</div>
+
+<script data-cfasync="false" src="js/site-shell.js?v=20261101-shell1"></script>
+<script data-cfasync="false" src="js/data.js?v=20261101-home1"></script>
+<script data-cfasync="false" src="js/content-view.js?v=instant-upload1"></script>
+<script data-cfasync="false" src="js/covers.js?v=20261013-profile1"></script>
+<script data-cfasync="false" src="js/community.js?v=20261019-inline-profile1"></script>
+<script src="js/game-options.js?v=20261017-pmv2"></script>
+<script data-cfasync="false" src="js/main.js?v=20261101-shell1"></script>
+<script data-cfasync="false" src="js/home-layout.js?v=20261101-shell1"></script>
+<script data-cfasync="false" src="js/hot-search.js?v=20261015-ux1"></script>
+<script data-cfasync="false" src="js/auth.js?v=20261101-shell1"></script>
+<script data-cfasync="false" src="js/mobile.js?v=instant-upload1"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[Unit]
+Description=TX91 verified database/original backups and external disk copy
+After=tx91.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/aooster/scripts/backup/tx91-backup.sh
+UMask=0077
+PrivateTmp=true
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=3600

@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily TX91 recovery-verified backup at 21:48
+
+[Timer]
+OnCalendar=*-*-* 21:48:00
+Persistent=true
+AccuracySec=1min
+Unit=tx91-backup.service
+
+[Install]
+WantedBy=timers.target

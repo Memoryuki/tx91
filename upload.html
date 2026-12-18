@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>发布资源 - 糖心91资源站</title><link rel="stylesheet" href="css/style.css?v=20261013-profile1"><link rel="stylesheet" href="css/mobile.css?v=20261019-pmv-publish1">
+<style>[hidden]{display:none!important}.form-row{display:flex;gap:10px;padding:10px;align-items:center}.form-row label{width:90px;flex:none}.form-row input,.form-row select,.form-row textarea{flex:1;min-width:0;padding:8px;box-sizing:border-box}.form-row textarea{min-height:100px}progress{width:100%}#result,#my-resources,#previews,#staged-assets,#insert-images{padding:10px;overflow-wrap:anywhere}.editor-actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px}.editor-actions button{max-width:100%;white-space:normal;overflow-wrap:anywhere;min-width:0}.asset-row,.upload-record{padding:10px;border-bottom:1px solid #8885;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.asset-row img,.asset-row video{width:110px;max-height:100px;object-fit:contain}.asset-name{flex:1;min-width:120px;overflow-wrap:anywhere}button{min-height:36px}#editor-note,#upload-limit{padding:10px} @media(max-width:560px){.form-row{align-items:stretch;flex-direction:column;gap:5px}.form-row label{width:auto}.form-row input,.form-row select,.form-row textarea{width:100%}.editor-actions button{flex:1}.wrap{width:auto!important;margin:0 8px!important}}</style><link rel="stylesheet" href="css/community.css?v=20261019-inline-profile2"><link rel="stylesheet" href="css/experience.css?v=20261019-inline-profile1"><link rel="stylesheet" href="css/site-shell.css?v=20261101-shell1"></head>
+<body class="upload-page"><div class="wrap" style="max-width:860px"><h1 class="logo page-heading">糖心91资源站 · 发布资源</h1>
+<nav class="page-nav" aria-label="页面导航"><a href="/">← 回到首页</a></nav>
+<div class="box"><p id="upload-limit" hidden></p><p id="editor-note" hidden></p>
+<form id="upload-form">
+<div class="form-row"><label for="f-kind">内容类型</label><select id="f-kind" name="kind"><option value="image">图片</option><option value="video">视频</option><option value="game_source">游戏素材</option><option value="article">图文报道</option><option value="member">成员风采</option></select></div>
+<div class="form-row"><label for="f-title">标题</label><input id="f-title" name="title" maxlength="120" required></div>
+<div class="form-row"><label for="f-category">所属分区</label><select id="f-category" name="category"></select></div>
+<div class="form-row" data-game hidden><label for="f-publication">发布方式</label><select id="f-publication" name="publication"><option value="direct">直接发布</option><option value="admin">上传至管理员后台</option></select></div>
+<div class="form-row" data-game hidden><label for="f-game-date">游戏日期</label><input id="f-game-date" name="game_date" type="date"></div>
+<div class="form-row" data-game hidden><label for="f-game-map">地图</label><select id="f-game-map" name="game_map"></select></div>
+<div class="form-row" data-game hidden><label for="f-game-mode">模式</label><select id="f-game-mode" name="game_mode"></select></div>
+<div class="form-row" id="player-row" hidden><label for="f-player">成员</label><select id="f-player" name="player_id"><option value="">选择成员</option></select></div>
+<div class="form-row"><label for="f-desc">简介</label><textarea id="f-desc" name="desc" maxlength="500"></textarea></div>
+<div class="form-row"><label for="f-role">成员身份</label><input id="f-role" name="role" maxlength="120"></div>
+<div class="form-row"><label for="f-body">正文</label><textarea id="f-body" name="body" maxlength="16000" rows="10" placeholder="# 标题&#10;正文；可通过下方按钮插入图片"></textarea></div>
+<div id="insert-images" aria-label="插入图片标记"></div>
+<div class="form-row"><label for="f-facts">百科资料</label><textarea id="f-facts" name="facts" placeholder="每行一个：标签：值（最多32项）"></textarea></div>
+<div class="form-row" hidden><label for="f-related">相关资源</label><textarea id="f-related" name="related" placeholder="每行一个作品ID，如 w1 或旧资源 12（最多32项）"></textarea></div><div id="related-choices" class="editor-actions"></div>
+<details><summary style="padding:10px;cursor:pointer">更多设置</summary><div class="form-row"><label for="f-hd">画质角标</label><input id="f-hd" name="hd" maxlength="10" placeholder="HD / 4K"></div>
+<div class="form-row"><label for="f-dur">时长角标</label><input id="f-dur" name="dur" maxlength="20" placeholder="01:30"></div>
+<div class="form-row"><label for="f-badge">推荐角标</label><select id="f-badge" name="badge"><option value="">无</option><option value="new">NEW</option><option value="hot">HOT</option><option value="rec">推荐</option></select></div>
+</details><div class="form-row"><label for="f-file">选择文件</label><input type="file" id="f-file" name="file" multiple></div>
+<div id="previews" aria-label="按发布顺序排列的文件"></div><div id="staged-assets" aria-label="可恢复文件"></div>
+<p style="padding:10px">支持 MP4、WebM、MOV、PNG、JPEG、GIF、WebP 等格式。</p>
+<div class="editor-actions"><button class="btn-gray" id="btn-new" type="button">清除内容</button><button class="btn-gray" id="btn-draft" type="submit" disabled>保存草稿</button><button class="btn" id="btn-upload" type="submit" disabled>发布资源</button><button class="btn-gray" id="btn-cancel" type="button" hidden>取消当前上传</button></div>
+<progress id="progress" value="0" max="100" hidden></progress><span id="progress-text" role="status"></span>
+</form><div id="result" role="status" aria-live="polite"></div></div>
+
+<div class="footer"></div></div>
+<script data-cfasync="false" src="js/site-shell.js?v=20261101-shell1"></script><script data-cfasync="false" src="js/data.js?v=20261013-profile1"></script><script data-cfasync="false" src="js/auth.js?v=20261101-shell1"></script><script src="js/game-options.js?v=20261017-pmv2"></script><script data-cfasync="false" src="js/upload.js?v=instant-upload1"></script><script data-cfasync="false" src="js/mobile.js?v=instant-upload1"></script></body></html>

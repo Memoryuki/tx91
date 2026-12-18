@@ -1,0 +1,30 @@
+[Unit]
+Description=TX91 authenticated resource website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/aooster/homelab/apps/tx91
+ExecStart=/home/aooster/homelab/apps/tx91/.venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port 8796 --workers 1 --no-proxy-headers --no-access-log
+Environment=TX91_DATA_DIR=/home/aooster/homelab/apps/tx91-data
+Environment=TX91_ORIGIN=https://tx91.memoryuki.cn
+Environment=TX91_SECURE_COOKIE=1
+Environment=MAX_UPLOAD_MB=95
+Environment=TX91_FILEBROWSER_FILES=/home/aooster/homelab/apps/tx91-resources
+Environment=TX91_FILEBROWSER_SECRET_PATH=/home/aooster/homelab/apps/tx91-data/filebrowser-account.json
+Environment=TMPDIR=/home/aooster/homelab/apps/tx91-data/tmp
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/aooster/homelab/apps/tx91-data
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=default.target

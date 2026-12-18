@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>个人中心 - 糖心91资源站</title><link rel="stylesheet" href="css/style.css?v=20261013-profile1"><link rel="stylesheet" href="css/mobile.css?v=20261013-profile1"><link rel="stylesheet" href="css/profile.css?v=20261019-inline-profile1"><link rel="stylesheet" href="css/community.css?v=20261019-inline-profile2"><link rel="stylesheet" href="css/experience.css?v=20261019-inline-profile1"><link rel="stylesheet" href="css/site-shell.css?v=20261101-shell1"></head>
+<body class="profile-page"><main class="wrap profile-wrap"><h1 class="logo page-heading">糖心91资源站 · 个人中心</h1><nav class="page-nav" aria-label="页面导航"><a href="/">← 回到首页</a><span id="account-status">加载中…</span></nav>
+<p id="profile-message" role="status" aria-live="polite"></p>
+<section class="box" id="profile-card" hidden>
+  <div class="box-title profile-titlebar"><span id="profile-heading">我的资料</span><button class="btn-sm" id="edit-profile" type="button" aria-expanded="false" hidden>编辑</button></div>
+  <form id="profile-form">
+    <div class="profile-summary">
+      <div class="profile-avatar-area"><img id="profile-avatar" alt="头像" width="80" height="80" hidden><label id="avatar-control" for="p-avatar" class="btn-sm" hidden>更换头像</label><input id="p-avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
+      <div class="profile-identity"><h2 id="profile-name"></h2><input id="p-username" name="username" aria-label="用户名" maxlength="80" required autocomplete="username" hidden><p id="profile-bio"></p><textarea id="p-bio" name="bio" aria-label="个性签名" placeholder="个性签名" maxlength="500" rows="1" hidden></textarea></div>
+    </div>
+    <dl id="public-details"></dl>
+    <div id="profile-editor" hidden>
+      <div class="form-row"><label for="p-phone">手机号</label><input id="p-phone" name="phone" type="tel" maxlength="40"><label class="visibility"><input type="checkbox" name="public-phone">公开</label></div>
+      <div class="form-row"><label for="p-email">邮箱</label><input id="p-email" name="email" type="email" maxlength="254"><label class="visibility"><input type="checkbox" name="public-email">公开</label></div>
+      <div class="form-row"><label for="p-student">学号</label><input id="p-student" name="student" maxlength="80"><label class="visibility"><input type="checkbox" name="public-student">公开</label></div>
+      <div id="custom-fields"></div><div class="profile-actions"><button type="button" id="add-field" class="btn-gray">添加资料项</button><button class="btn" type="submit">保存资料</button></div>
+    </div>
+  </form>
+</section>
+<section class="box" id="resources-box" hidden><div class="box-title" id="resources-heading">我的资源</div><div class="profile-actions"><select id="resource-filter" aria-label="状态"><option value="all">全部</option><option value="published">已发布</option><option value="draft">草稿</option><option value="submitted">素材已提交</option></select><input id="resource-search" type="search" placeholder="搜索资源" aria-label="搜索资源"></div><div id="profile-resources"></div></section>
+<section class="box" id="legacy-editor" hidden><div class="box-title">编辑资源</div><form id="legacy-form"><div class="form-row"><label for="legacy-title">标题</label><input id="legacy-title" name="title" maxlength="120" required></div><div class="form-row"><label for="legacy-category">分区</label><input id="legacy-category" name="category" maxlength="50"></div><div class="form-row"><label for="legacy-desc">简介</label><textarea id="legacy-desc" name="desc" maxlength="500"></textarea></div><div class="profile-actions"><button class="btn">保存修改</button><button class="btn-gray" type="button" id="close-legacy">取消</button></div></form></section>
+</main><script data-cfasync="false" src="js/site-shell.js?v=20261101-shell1"></script><script data-cfasync="false" src="js/auth.js?v=20261101-shell1"></script><script data-cfasync="false" src="js/community.js?v=20261019-inline-profile1"></script><script data-cfasync="false" src="js/profile.js?v=20261019-inline-profile1"></script><script data-cfasync="false" src="js/mobile.js?v=instant-upload1"></script></body></html>
